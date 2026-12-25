@@ -131,6 +131,9 @@ static func spawn(s: Soldier, impulse: Vector3, head_hit: bool) -> void:
 			if c is MeshInstance3D:
 				c.layers = 1
 		wb.linear_velocity = s.velocity + Vector3(0, 1.5, 0)
+	if s.external_model != null and is_instance_valid(s.external_model):
+		s.external_model.queue_free()
+		s.external_model = null
 	if s.model != null:
 		s.model.queue_free()
 		s.model = null
