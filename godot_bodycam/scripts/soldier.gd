@@ -27,6 +27,11 @@ var pitch := 0.0
 var kills := 0
 var frozen := false
 var model: Node3D
+var external_model: Node3D
+var external_anim_player: AnimationPlayer
+var external_animation_names := {}
+var external_animation_current := ""
+var weapon_mount: Node3D
 var parts := {}
 var weapon_node: Node3D
 var muzzle: Node3D
@@ -142,6 +147,66 @@ func build_model() -> void:
 		Util.box(sh, Vector3(0.1, 0.15, 0.1), Vector3(0, -0.3, 0.0), boot, L)
 
 
+	weapon_mount = Node3D.new()
+	weapon_mount.name = "WeaponMount"
+	weapon_mount.position = Vector3(0, 1.07, 0)
+	add_child(weapon_mount)
+
+	var soldier_path := "res://assets/characters/infantry_soldier.glb"
+	if ResourceLoader.exists(soldier_path):
+		var packed := load(soldier_path) as PackedScene
+		if packed != null:
+			external_model = packed.instantiate() as Node3D
+			if external_model != null:
+				external_model.name = "ImportedSoldier"
+				external_model.rotation.y = PI
+				add_child(external_model)
+				_set_model_layers(external_model, L)
+				external_anim_player = _find_animation_player(external_model)
+				if external_anim_player != null:
+					for anim in external_anim_player.get_animation_list():
+						var lower := anim.to_lower()
+						for token in ["idle", "walk", "run"]:
+							if lower.contains(token) and not external_animation_names.has(token):
+								external_animation_names[token] = anim
+				model.visible = false
+
+
+func _set_model_layers(node: Node, layer: int) -> void:
+	if node is VisualInstance3D:
+		(node as VisualInstance3D).layers = layer
+	for child in node.get_children():
+		_set_model_layers(child, layer)
+
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+
+func _update_external_animation() -> void:
+	if external_anim_player == null or not is_instance_valid(external_anim_player):
+		return
+	var token := "idle"
+	if speed_h > 5.0:
+		token = "run"
+	elif speed_h > 0.15:
+		token = "walk"
+	var anim := str(external_animation_names.get(token, ""))
+	if anim == "" and token != "idle":
+		anim = str(external_animation_names.get("idle", ""))
+	if anim == "" and external_anim_player.get_animation_list().size() > 0:
+		anim = external_anim_player.get_animation_list()[0]
+	if anim != "" and external_animation_current != anim:
+		external_animation_current = anim
+		external_anim_player.play(anim, 0.18)
+
+
 func equip(i: int) -> void:
 	cur = clampi(i, 0, weapons.size() - 1)
 	reloading = false
@@ -150,8 +215,7 @@ func equip(i: int) -> void:
 	var id := weapons[cur]
 	var d: Dictionary = Weapons.DATA[id]
 	weapon_node = Weapons.build(id, model_layer)
-	var torso: Node3D = parts["torso"]
-	torso.add_child(weapon_node)
+	weapon_mount.add_child(weapon_node)
 	weapon_node.position = d["wpos"]
 	muzzle = weapon_node.get_node("Muzzle")
 	_make_flash()
@@ -287,6 +351,7 @@ func animate(delta: float) -> void:
 	if model == null:
 		return
 	phase += speed_h * delta * 2.3
+	_update_external_animation()
 	var amp := clampf(speed_h / 4.0, 0.0, 1.0) * 0.75
 	var s := sin(phase)
 	var ct := crouch_t
