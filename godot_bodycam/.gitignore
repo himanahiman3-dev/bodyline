@@ -1,0 +1,5 @@
+# Downloaded external game assets (installed by download_assets.ps1).
+# Keep binary assets out of Git; each checkout can fetch the same licensed files.
+/assets/characters/*.glb
+/assets/weapons/*.glb
+/assets/textures/**
