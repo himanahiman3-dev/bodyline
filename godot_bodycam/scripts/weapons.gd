@@ -82,24 +82,24 @@ static func build(id: String, layer := 1) -> Node3D:
 	var muzzle_y := 0.02
 	if _add_imported_model(w, id, layer):
 		match id:
-				"ak47":
-					muzzle_z = -0.42
-					muzzle_y = 0.0
-				"m4":
-					muzzle_z = -0.45
-					muzzle_y = 0.0
-				"shotgun":
-					muzzle_z = -0.48
-					muzzle_y = 0.0
-				"pistol":
-					muzzle_z = -0.11
-					muzzle_y = 0.02
-		else:
-			var steel := Mats.flat(Color(0.1, 0.1, 0.11), 0.4, 0.85)
-			var black := Mats.flat(Color(0.05, 0.05, 0.055), 0.55, 0.3)
-			var wood := Mats.flat(Color(0.38, 0.19, 0.07), 0.55, 0.0)
-			var bake := Mats.flat(Color(0.3, 0.1, 0.04), 0.5, 0.0)
-			match id:
+			"ak47":
+				muzzle_z = -0.42
+				muzzle_y = 0.0
+			"m4":
+				muzzle_z = -0.45
+				muzzle_y = 0.0
+			"shotgun":
+				muzzle_z = -0.48
+				muzzle_y = 0.0
+			"pistol":
+				muzzle_z = -0.11
+				muzzle_y = 0.02
+	else:
+		var steel := Mats.flat(Color(0.1, 0.1, 0.11), 0.4, 0.85)
+		var black := Mats.flat(Color(0.05, 0.05, 0.055), 0.55, 0.3)
+		var wood := Mats.flat(Color(0.38, 0.19, 0.07), 0.55, 0.0)
+		var bake := Mats.flat(Color(0.3, 0.1, 0.04), 0.5, 0.0)
+		match id:
 			"ak47":
 				Util.box(w, Vector3(0.05, 0.085, 0.42), Vector3(0, 0, -0.02), steel, layer)
 				Util.box(w, Vector3(0.046, 0.022, 0.42), Vector3(0, 0.052, -0.02), steel, layer)
