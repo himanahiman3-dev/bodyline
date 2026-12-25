@@ -5,7 +5,7 @@ REM  Сборка Bodycam5v5.exe одной командой.
 REM  1) Впишите путь к вашему Godot 4.3+ (консольная или обычная версия)
 REM  2) В Godot один раз: Editor -> Manage Export Templates -> Download and Install
 REM ============================================================
-set GODOT="C:\Godot\Godot_v4.3-stable_win64.exe"
+set GODOT="C:\Godot\Godot_v4.8-stable_win64.exe"
 
 if not exist build mkdir build
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0download_assets.ps1"
