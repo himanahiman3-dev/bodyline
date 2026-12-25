@@ -163,7 +163,10 @@ static func _pbr(key: String, asset: String, tint: Color, scale: float, rough: f
 	if cache.has(key):
 		return cache[key]
 	var base := "res://assets/textures/%s/%s_2K-JPG_" % [asset, asset]
-	var alb := load(base + "Color.jpg") as Texture2D
+	var color_path := base + "Color.jpg"
+	if not ResourceLoader.exists(color_path):
+		return _tri(key, fallback_alb, fallback_nrm, tint, scale, rough, metal)
+	var alb := load(color_path) as Texture2D
 	if alb == null:
 		return _tri(key, fallback_alb, fallback_nrm, tint, scale, rough, metal)
 	var nrm := load(base + "NormalGL.jpg") as Texture2D
