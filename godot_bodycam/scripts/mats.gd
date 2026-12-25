@@ -158,6 +158,34 @@ static func _tri(key: String, alb: Texture2D, nrm: Texture2D, tint: Color, scale
 	return m
 
 
+
+static func _pbr(key: String, asset: String, tint: Color, scale: float, rough: float, metal: float, fallback_alb: Texture2D, fallback_nrm: Texture2D) -> StandardMaterial3D:
+	if cache.has(key):
+		return cache[key]
+	var base := "res://assets/textures/%s/%s_2K-JPG_" % [asset, asset]
+	var alb := load(base + "Color.jpg") as Texture2D
+	if alb == null:
+		return _tri(key, fallback_alb, fallback_nrm, tint, scale, rough, metal)
+	var nrm := load(base + "NormalGL.jpg") as Texture2D
+	var rgh := load(base + "Roughness.jpg") as Texture2D
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = alb
+	m.albedo_color = tint
+	if nrm != null:
+		m.normal_enabled = true
+		m.normal_texture = nrm
+		m.normal_scale = 1.0
+	if rgh != null:
+		m.roughness_texture = rgh
+	m.roughness = rough
+	m.metallic = metal
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(scale, scale, scale)
+	cache[key] = m
+	return m
+
+
 ## Материалы окружения с триплanarным наложением 2K-текстур.
 static func env(kind: String, tint := Color.WHITE) -> StandardMaterial3D:
 	init()
@@ -166,15 +194,15 @@ static func env(kind: String, tint := Color.WHITE) -> StandardMaterial3D:
 		"ground":
 			return _tri(key, cache.t_ground, cache.t_ground_n, tint, 0.12, 0.95, 0.0)
 		"asphalt":
-			return _tri(key, cache.t_asphalt, cache.t_concrete_n, tint, 0.2, 0.85, 0.0)
+			return _pbr(key, "Asphalt010", tint, 0.2, 0.85, 0.0, cache.t_asphalt, cache.t_concrete_n)
 		"brick":
-			return _tri(key, cache.t_brick, cache.t_brick_n, tint, 0.25, 0.85, 0.0)
+			return _pbr(key, "Bricks002", tint, 0.25, 0.85, 0.0, cache.t_brick, cache.t_brick_n)
 		"wood":
-			return _tri(key, cache.t_wood, cache.t_concrete_n, tint, 0.6, 0.7, 0.0)
+			return _pbr(key, "Wood002", tint, 0.6, 0.7, 0.0, cache.t_wood, cache.t_concrete_n)
 		"metal":
-			return _tri(key, cache.t_concrete, cache.t_concrete_n, tint, 0.3, 0.45, 0.6)
+			return _pbr(key, "CorrugatedSteel006B", tint, 0.3, 0.45, 0.6, cache.t_concrete, cache.t_concrete_n)
 		_:
-			return _tri(key, cache.t_concrete, cache.t_concrete_n, tint, 0.25, 0.9, 0.0)
+			return _pbr(key, "Concrete046", tint, 0.25, 0.9, 0.0, cache.t_concrete, cache.t_concrete_n)
 
 
 static func uniform(team: int) -> StandardMaterial3D:
