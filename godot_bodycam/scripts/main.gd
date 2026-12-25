@@ -33,6 +33,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build_menu() -> void:
 	menu_layer = CanvasLayer.new()
+	menu_layer.transform = Transform2D().scaled(Vector2(4.0 / 3.0, 4.0 / 3.0))
 	add_child(menu_layer)
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
