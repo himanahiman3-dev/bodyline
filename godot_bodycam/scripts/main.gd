@@ -4,7 +4,7 @@ extends Node
 var menu_layer: CanvasLayer
 var sel_weapon := "ak47"
 var sel_team := 0
-var quality := 1
+var quality := 2
 var sens := 1.0
 var game: Game
 var stats_label: Label
